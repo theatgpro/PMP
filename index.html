@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>دبیر هوشمند سازمانی</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f5f6f7; --card:#fff; --ink:#14202b; --muted:#6b7886; --line:#e1e5e9;
+  --accent:#1d4e63; --accent-ink:#fff; --soft:#eaf1f4; --danger:#b3261e;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0e1317; --card:#161d23; --ink:#e8edf1; --muted:#8a97a3; --line:#27313a;
+    --accent:#7fb7cc; --accent-ink:#0e1317; --soft:#1d2830; --danger:#f2a29c;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0e1317; --card:#161d23; --ink:#e8edf1; --muted:#8a97a3; --line:#27313a;
+  --accent:#7fb7cc; --accent-ink:#0e1317; --soft:#1d2830; --danger:#f2a29c;
+}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{
+  margin:0; color:var(--ink); background:var(--bg);
+  font-family:'Vazirmatn',Tahoma,sans-serif; font-size:15px; line-height:1.9;
+  padding:max(20px,env(safe-area-inset-top)) 16px max(32px,env(safe-area-inset-bottom));
+}
+main{max-width:680px; margin:0 auto}
+header{display:flex; align-items:center; justify-content:space-between; gap:12px; margin:8px 0 20px}
+h1{font-size:20px; margin:0; font-weight:700}
+header p{margin:0; color:var(--muted); font-size:13px}
+#theme{
+  border:1px solid var(--line); background:var(--card); color:var(--ink);
+  width:38px; height:38px; border-radius:10px; cursor:pointer; font-size:16px
+}
+.card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px}
+label.t{display:block; font-weight:500; margin:0 0 6px}
+textarea,select{
+  width:100%; font:inherit; color:var(--ink); background:var(--bg);
+  border:1px solid var(--line); border-radius:10px; padding:10px 12px; outline:none;
+}
+textarea{min-height:170px; resize:vertical}
+textarea:focus,select:focus{border-color:var(--accent)}
+.row{display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:18px}
+@media(max-width:520px){.row{grid-template-columns:1fr}}
+.group{margin-top:18px}
+.seg{display:grid; grid-template-columns:repeat(3,1fr); gap:6px; background:var(--bg); border:1px solid var(--line); border-radius:10px; padding:4px}
+.seg input{position:absolute; opacity:0; pointer-events:none}
+.seg label{text-align:center; padding:7px 4px; border-radius:7px; cursor:pointer; font-size:13.5px; color:var(--muted)}
+.seg input:checked+label{background:var(--accent); color:var(--accent-ink); font-weight:500}
+.seg input:focus-visible+label{outline:2px solid var(--accent); outline-offset:2px}
+.opts{display:flex; flex-wrap:wrap; gap:8px}
+.opts input{position:absolute; opacity:0; pointer-events:none}
+.opts label{
+  border:1px solid var(--line); border-radius:999px; padding:4px 14px; cursor:pointer;
+  font-size:13.5px; color:var(--muted); background:var(--bg)
+}
+.opts input:checked+label{border-color:var(--accent); background:var(--soft); color:var(--ink); font-weight:500}
+.opts input:focus-visible+label{outline:2px solid var(--accent); outline-offset:2px}
+button.go{
+  width:100%; margin-top:22px; padding:12px; border:0; border-radius:10px; cursor:pointer;
+  background:var(--accent); color:var(--accent-ink); font:inherit; font-weight:700; font-size:15px
+}
+button.go:disabled{opacity:.6; cursor:wait}
+button.go:focus-visible{outline:2px solid var(--accent); outline-offset:3px}
+#out{margin-top:16px; display:none}
+#out .bar{display:flex; justify-content:space-between; align-items:center; margin-bottom:10px}
+#out .bar b{font-weight:500}
+.ghost{border:1px solid var(--line); background:transparent; color:var(--ink); font:inherit; font-size:13px; padding:4px 12px; border-radius:8px; cursor:pointer}
+#res{white-space:pre-wrap; margin:0; font-family:inherit; line-height:2.1}
+#err{color:var(--danger); margin-top:14px; display:none; font-size:14px}
+.note{color:var(--muted); font-size:12.5px; text-align:center; margin-top:18px}
+@media(prefers-reduced-motion:no-preference){ button.go,.opts label,.seg label{transition:background .15s,border-color .15s} }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div>
+      <h1>دبیر هوشمند سازمانی</h1>
+      <p>تدوین و کنترل مکاتبات حرفه‌ای</p>
+    </div>
+    <button id="theme" type="button" aria-label="تغییر تم">◐</button>
+  </header>
+
+  <section class="card">
+    <label class="t" for="text">متن ورودی</label>
+    <textarea id="text" placeholder="متن خام، نکات کلیدی یا نامه‌ای که باید بازنویسی شود را اینجا بنویسید. مبالغ، تاریخ‌ها و شماره‌ها بدون تغییر حفظ می‌شوند."></textarea>
+
+    <div class="row">
+      <div>
+        <label class="t" for="aud">مخاطب</label>
+        <select id="aud">
+          <option value="">تشخیص خودکار</option>
+          <option>مدیرعامل</option>
+          <option>هیئت‌مدیره</option>
+          <option>مدیر مالی</option>
+          <option>رئیس واحد / مدیر میانی</option>
+          <option>کارشناسان و کارکنان</option>
+          <option>پیمانکار / تأمین‌کننده</option>
+          <option>حسابرس / ناظر</option>
+          <option>خارج از سازمان</option>
+        </select>
+      </div>
+      <div>
+        <label class="t" for="type">نوع خروجی</label>
+        <select id="type">
+          <option value="">تشخیص خودکار</option>
+          <option>نامه اداری رسمی</option>
+          <option>پاسخ به نامه</option>
+          <option>گزارش کارشناسی</option>
+          <option>گزارش مدیریتی</option>
+          <option>مکاتبه پیمانکاری</option>
+          <option>مکاتبه حقوقی</option>
+          <option>مکاتبه با حسابرس</option>
+          <option>شرح سند حسابداری</option>
+          <option>پیگیری رسمی</option>
+          <option>اخطار و تذکر</option>
+          <option>پیامک سازمانی</option>
+          <option>صورت‌جلسه</option>
+          <option>یادداشت داخلی</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="t" style="display:block;font-weight:500;margin-bottom:6px">سطح نگارش</span>
+      <div class="seg" role="radiogroup">
+        <input type="radio" name="level" id="l1" value="رسمی و استاندارد"><label for="l1">رسمی</label>
+        <input type="radio" name="level" id="l2" value="حرفه‌ای و مدیریتی" checked><label for="l2">حرفه‌ای</label>
+        <input type="radio" name="level" id="l3" value="ممتاز و راهبردی"><label for="l3">ممتاز</label>
+      </div>
+    </div>
+
+    <div class="group">
+      <span class="t" style="display:block;font-weight:500;margin-bottom:6px">گزینه‌ها</span>
+      <div class="opts">
+        <input type="checkbox" id="o1" value="legal" checked><label for="o1">کنترل حقوقی و مالی</label>
+        <input type="checkbox" id="o2" value="changes"><label for="o2">تحلیل تغییرات</label>
+        <input type="checkbox" id="o3" value="versions"><label for="o3">چند نسخه</label>
+      </div>
+    </div>
+
+    <button class="go" id="go" type="button">تدوین متن</button>
+    <div id="err" role="alert"></div>
+  </section>
+
+  <section class="card" id="out">
+    <div class="bar"><b>متن نهایی</b><button class="ghost" id="copy" type="button">کپی</button></div>
+    <pre id="res"></pre>
+  </section>
+
+  <p class="note">خروجی را پیش از ارسال رسمی بازبینی کنید.</p>
+</main>
+
+<script>
+// آدرس Worker خود را اینجا بگذارید
+const API_URL = "https://pmp.alitavakoli-pro.workers.dev";
+
+const $ = id => document.getElementById(id);
+const root = document.documentElement;
+
+$("theme").onclick = () => {
+  const dark = getComputedStyle(root).getPropertyValue("--bg").trim() === "#0e1317";
+  root.setAttribute("data-theme", dark ? "light" : "dark");
+};
+
+$("go").onclick = async () => {
+  const text = $("text").value.trim();
+  const err = $("err"); err.style.display = "none";
+  if (!text) { err.textContent = "ابتدا متن ورودی را بنویسید."; err.style.display = "block"; return; }
+
+  const payload = {
+    text,
+    audience: $("aud").value,
+    type: $("type").value,
+    level: document.querySelector('input[name="level"]:checked').value,
+    options: [...document.querySelectorAll(".opts input:checked")].map(i => i.value)
+  };
+
+  const btn = $("go"); btn.disabled = true; btn.textContent = "در حال تدوین…";
+  try {
+    const r = await fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const d = await r.json();
+    if (!r.ok) throw new Error(d.error || "خطای سرور");
+    $("res").textContent = d.result;
+    $("out").style.display = "block";
+    $("out").scrollIntoView({ behavior: "smooth", block: "start" });
+  } catch (e) {
+    err.textContent = "ارتباط با سرور برقرار نشد: " + e.message + ". دوباره تلاش کنید.";
+    err.style.display = "block";
+  } finally {
+    btn.disabled = false; btn.textContent = "تدوین متن";
+  }
+};
+
+$("copy").onclick = async () => {
+  try { await navigator.clipboard.writeText($("res").textContent); $("copy").textContent = "کپی شد"; }
+  catch { $("copy").textContent = "ناموفق"; }
+  setTimeout(() => $("copy").textContent = "کپی", 1500);
+};
+</script>
+</body>
+</html>
